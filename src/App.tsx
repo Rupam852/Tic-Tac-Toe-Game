@@ -976,7 +976,7 @@ export default function App() {
 
                   {!isNative && (
                     <a
-                      href="https://drive.google.com/file/d/1LrohWAKAXzV3FEQ6YdeHi_7qZmP8F_WB/view?usp=sharing"
+                      href="https://neo-files-transfer.pages.dev/download/3e6e69a635ae"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="group flex items-center justify-center gap-3 px-10 py-5 rounded-2xl text-sm font-black uppercase tracking-widest text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-900/60 dark:hover:bg-slate-900 dark:border dark:border-slate-800 hover:scale-[1.05] active:scale-[0.95] transition-all duration-200 shadow-md cursor-pointer w-full sm:w-auto"
@@ -1117,7 +1117,7 @@ export default function App() {
                           Play on Android Mobile
                         </span>
                         <a
-                          href="https://drive.google.com/file/d/1LrohWAKAXzV3FEQ6YdeHi_7qZmP8F_WB/view?usp=sharing"
+                          href="https://neo-files-transfer.pages.dev/download/3e6e69a635ae"
                           target="_blank"
                           rel="noopener noreferrer"
                           className="group flex items-center justify-center gap-2 px-5 py-2.5 w-full rounded-xl text-[11px] font-black uppercase tracking-widest text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-950 dark:border dark:border-slate-850 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 shadow-xs cursor-pointer"
