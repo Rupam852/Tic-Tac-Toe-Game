@@ -24,9 +24,7 @@ import {
   Copy,
   Download,
   Sun,
-  Moon,
-  Home,
-  Gamepad2
+  Moon
 } from "lucide-react";
 import { User, UserSettings, GameRoom } from "./types";
 import { playSound } from "./utils/audio";
@@ -69,11 +67,27 @@ export default function App() {
     return isCapNative || window.location.protocol === "file:";
   });
 
-  // App Preference Settings
-  const [settings, setSettings] = useState<UserSettings>({
-    darkMode: true,
-    soundVolume: 0.5,
-    hapticFeedback: true,
+  // App Preference Settings (Default: Light Mode, persisted in localStorage)
+  const [settings, setSettings] = useState<UserSettings>(() => {
+    const defaults: UserSettings = {
+      darkMode: false,
+      soundVolume: 0.5,
+      hapticFeedback: true,
+    };
+    try {
+      const saved = safeLocalStorage.getItem("game_prefs");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return {
+          darkMode: typeof parsed.darkMode === "boolean" ? parsed.darkMode : defaults.darkMode,
+          soundVolume: typeof parsed.soundVolume === "number" ? parsed.soundVolume : defaults.soundVolume,
+          hapticFeedback: typeof parsed.hapticFeedback === "boolean" ? parsed.hapticFeedback : defaults.hapticFeedback,
+        };
+      }
+    } catch {
+      // Fall back to defaults on invalid storage
+    }
+    return defaults;
   });
   const [showSettings, setShowSettings] = useState(false);
 
@@ -141,7 +155,7 @@ export default function App() {
     const handlePopState = (event: PopStateEvent) => {
       // Prevent browser default back logic so we can intercept it
       event.preventDefault();
-      
+
       if (activeGameMode !== null) {
         // If in an active game match, exit the game back to the lobby
         if (activeGameMode === "online" && onlineRoom) {
@@ -173,7 +187,7 @@ export default function App() {
   useEffect(() => {
     let appBackButtonListener: any = null;
     let isCleanedUp = false;
-    
+
     const setupNativeBack = async () => {
       try {
         const listener = await CapApp.addListener("backButton", () => {
@@ -209,9 +223,9 @@ export default function App() {
         console.log("Capacitor App plugin not loaded - fallback to popstate engine", err);
       }
     };
-    
+
     setupNativeBack();
-    
+
     return () => {
       isCleanedUp = true;
       if (appBackButtonListener) {
@@ -319,9 +333,9 @@ export default function App() {
     if (socket && socket.readyState === WebSocket.OPEN && deepLinkRoomCode.trim()) {
       const cleanCode = deepLinkRoomCode.trim().toUpperCase();
       console.log(`[Deep Link Auto-Join] Executing socket room join for: ${cleanCode}`);
-      
+
       setDeepLinkRoomCode("");
-      
+
       setTimeout(() => {
         if (socket.readyState === WebSocket.OPEN) {
           socket.send(JSON.stringify({
@@ -340,15 +354,15 @@ export default function App() {
       const queryRoomCode = params.get("room");
       if (queryRoomCode && queryRoomCode.trim()) {
         const cleanCode = queryRoomCode.trim().toUpperCase();
-        
+
         // Detect if user is on a mobile device (Android/iOS)
         const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-        
+
         if (isMobileDevice) {
           console.log(`[Web Redirect] Mobile browser visitor. Redirecting to native scheme: tictactoe://room/${cleanCode}`);
-          
+
           addToast("Launching native Tic-Tac-Toe App...", "info");
-          
+
           // Trigger custom scheme redirection
           window.location.href = `tictactoe://room/${cleanCode}`;
         }
@@ -363,7 +377,7 @@ export default function App() {
     if (savedPrefs) {
       try {
         setSettings(JSON.parse(savedPrefs));
-      } catch (e) {}
+      } catch (e) { }
     }
 
     let savedUser = safeLocalStorage.getItem("game_user");
@@ -424,7 +438,7 @@ export default function App() {
         }
         setSocket(ws);
         console.log("WebSocket connection established with gaming backend");
-        
+
         ws.send(JSON.stringify({
           type: "register_socket",
           payload: { user }
@@ -436,7 +450,7 @@ export default function App() {
         if (queryRoomCode && queryRoomCode.trim()) {
           const cleanCode = queryRoomCode.trim().toUpperCase();
           console.log(`[Auto-Join] Detected room code in URL: ${cleanCode}`);
-          
+
           // Clear query params immediately so refreshes are clean
           window.history.replaceState({}, document.title, window.location.pathname);
 
@@ -678,9 +692,9 @@ export default function App() {
 
     const webUrl = `${baseUrl}?room=${onlineRoom.code}`;
     const appUrl = `tictactoe://room/${onlineRoom.code}`;
-    
+
     const inviteText = `Play Tic-Tac-Toe Live with me! 🎮\n\nRoom Code: ${onlineRoom.code}\n\n👉 Open in Android App: ${appUrl}\n👉 Open in Web Browser: ${webUrl}`;
-    
+
     if (navigator.share) {
       try {
         await navigator.share({
@@ -733,9 +747,9 @@ export default function App() {
         </AnimatePresence>
       </div>
 
-      {/* Sticky Header Navigation */}
-      <header className="sticky top-0 z-40 border-b border-border bg-surface/95">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+      {/* Floating Island Header Navigation */}
+      <header className="sticky top-3 z-40 mx-auto w-full max-w-5xl px-4">
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-2.5 shadow-sm">
           {/* Brand Lockup */}
           <button
             type="button"
@@ -746,7 +760,7 @@ export default function App() {
             }}
             className="group flex shrink-0 items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Logo className="h-9 w-9 transition-transform duration-150 group-hover:scale-105 group-active:scale-95" />
+            <Logo className="h-8 w-8 transition-transform duration-150 group-hover:scale-105 group-active:scale-95" />
             <div className="flex flex-col items-start">
               <div className="flex items-center gap-1.5">
                 <span className="text-sm font-extrabold tracking-tight text-foreground sm:text-base">
@@ -762,89 +776,16 @@ export default function App() {
             </div>
           </button>
 
-          {/* Center Segmented Navigation (Desktop) */}
-          <nav
-            aria-label="Primary navigation"
-            className="hidden items-center gap-1 rounded-2xl border border-border bg-muted/70 p-1 md:flex"
-          >
-            <button
-              type="button"
-              onClick={() => {
-                playSound("click", settings.soundVolume);
-                setActiveGameMode(null);
-                setActiveView("landing");
-              }}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                !activeGameMode && activeView === "landing"
-                  ? "bg-surface text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <Home className="h-3.5 w-3.5" />
-              Home
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                playSound("click", settings.soundVolume);
-                setActiveGameMode(null);
-                setActiveView("menu");
-              }}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                !activeGameMode && activeView === "menu"
-                  ? "bg-surface text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <Gamepad2 className="h-3.5 w-3.5" />
-              Lobby
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                playSound("click", settings.soundVolume);
-                setDifficulty("medium");
-                setOnlineRoom(null);
-                setActiveGameMode("single");
-              }}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                activeGameMode === "single"
-                  ? "bg-surface text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <Monitor className="h-3.5 w-3.5" />
-              Vs Bot
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                playSound("click", settings.soundVolume);
-                setOnlineRoom(null);
-                setActiveGameMode("local");
-              }}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                activeGameMode === "local"
-                  ? "bg-surface text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <Users className="h-3.5 w-3.5" />
-              Local
-            </button>
-          </nav>
-
           {/* Right Controls & User Pill */}
           <div className="flex shrink-0 items-center gap-2">
             {/* Live Online Count Pill */}
             <div
-              className="hidden items-center gap-1.5 rounded-xl border border-border bg-background px-2.5 py-1.5 text-[11px] font-semibold text-muted-foreground lg:flex"
+              className="hidden items-center gap-1.5 rounded-xl border border-border bg-background px-2.5 py-1.5 text-[11px] font-semibold text-muted-foreground sm:flex"
               title="Players currently connected"
             >
               <span
-                className={`h-2 w-2 rounded-full ${
-                  socket?.readyState === WebSocket.OPEN ? "bg-emerald-500" : "bg-amber-500"
-                }`}
+                className={`h-2 w-2 rounded-full ${socket?.readyState === WebSocket.OPEN ? "bg-emerald-500" : "bg-amber-500"
+                  }`}
               />
               <span className="font-mono text-foreground">{lobbyOnlineCount}</span>
               <span>Online</span>
@@ -904,7 +845,7 @@ export default function App() {
       </header>
 
       {/* Main Container Views */}
-      <main className="relative z-10 mx-auto flex min-h-[calc(100vh-72px)] max-w-5xl flex-col justify-center px-4 py-8">
+      <main className="relative z-10 mx-auto flex min-h-[calc(100vh-88px)] max-w-5xl flex-col justify-center px-4 py-8">
         {/* Private Room Waiting Code Modal */}
         <AnimatePresence>
           {showPrivateRoomModal && onlineRoom && (

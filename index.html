@@ -16,6 +16,12 @@
     <link rel="apple-touch-icon" href="/icon-192.png" />
     
     <title>Tic Tac Toe Game Go</title>
+    <script>
+      try {
+        var p = JSON.parse(localStorage.getItem("game_prefs") || "null");
+        if (p && p.darkMode === true) document.documentElement.classList.add("dark");
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

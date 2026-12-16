@@ -40,7 +40,7 @@ export default function SettingsMenu({ settings, setSettings, onClose }: Setting
 
   const handleReset = () => {
     const defaults: UserSettings = {
-      darkMode: true,
+      darkMode: false,
       soundVolume: 0.5,
       hapticFeedback: true,
     };
