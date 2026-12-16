@@ -748,8 +748,8 @@ export default function App() {
       </div>
 
       {/* Floating Island Header Navigation */}
-      <header className="sticky top-3 z-40 mx-auto w-full max-w-5xl px-4">
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-2.5 shadow-sm">
+      <header className="sticky top-3 z-40 mx-auto w-full max-w-5xl px-3 sm:px-4">
+        <div className="flex items-center justify-between gap-2 overflow-hidden rounded-2xl border border-border bg-surface px-2.5 py-2 shadow-sm sm:gap-3 sm:px-4 sm:py-2.5">
           {/* Brand Lockup */}
           <button
             type="button"
@@ -758,15 +758,15 @@ export default function App() {
               setActiveGameMode(null);
               setActiveView("landing");
             }}
-            className="group flex shrink-0 items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="group flex min-w-0 items-center gap-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-2.5"
           >
-            <Logo className="h-8 w-8 transition-transform duration-150 group-hover:scale-105 group-active:scale-95" />
-            <div className="flex flex-col items-start">
+            <Logo className="h-7 w-7 shrink-0 transition-transform duration-150 group-hover:scale-105 group-active:scale-95 sm:h-8 sm:w-8" />
+            <div className="flex min-w-0 flex-col items-start">
               <div className="flex items-center gap-1.5">
-                <span className="text-sm font-extrabold tracking-tight text-foreground sm:text-base">
+                <span className="truncate text-xs font-extrabold tracking-tight text-foreground sm:text-base">
                   Tic-Tac-Toe
                 </span>
-                <Badge variant="primary" className="rounded-md px-1.5 py-0 text-[10px] uppercase">
+                <Badge variant="primary" className="hidden rounded-md px-1.5 py-0 text-[9px] uppercase min-[360px]:inline-flex sm:text-[10px]">
                   Live
                 </Badge>
               </div>
@@ -777,7 +777,7 @@ export default function App() {
           </button>
 
           {/* Right Controls & User Pill */}
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {/* Live Online Count Pill */}
             <div
               className="hidden items-center gap-1.5 rounded-xl border border-border bg-background px-2.5 py-1.5 text-[11px] font-semibold text-muted-foreground sm:flex"
@@ -801,12 +801,12 @@ export default function App() {
                 setSettings({ ...settings, darkMode: !settings.darkMode });
               }}
               title={settings.darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
-              className="h-9 w-9"
+              className="h-8 w-8 sm:h-9 sm:w-9"
             >
               {settings.darkMode ? (
-                <Sun className="h-4 w-4 text-amber-400" />
+                <Sun className="h-3.5 w-3.5 text-amber-400 sm:h-4 sm:w-4" />
               ) : (
-                <Moon className="h-4 w-4 text-slate-700" />
+                <Moon className="h-3.5 w-3.5 text-slate-700 sm:h-4 sm:w-4" />
               )}
             </Button>
 
@@ -821,21 +821,21 @@ export default function App() {
                 setShowSettings(true);
               }}
               title="Preferences"
-              className="h-9 w-9"
+              className="h-8 w-8 sm:h-9 sm:w-9"
             >
-              <Sliders className="h-4 w-4" />
+              <Sliders className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </Button>
 
             {/* User Profile & Rating Chip */}
             {user && (
-              <div className="flex items-center gap-2 rounded-xl border border-border bg-background px-2.5 py-1.5 text-xs font-semibold shadow-xs">
+              <div className="flex items-center gap-1.5 rounded-xl border border-border bg-background px-2 py-1 text-xs font-semibold shadow-xs sm:gap-2 sm:px-2.5 sm:py-1.5">
                 <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[10px] font-bold text-accent-x">
                   {user.username.charAt(0).toUpperCase()}
                 </div>
                 <span className="hidden max-w-[85px] truncate text-foreground sm:inline">
                   {user.username}
                 </span>
-                <span className="rounded-md bg-blue-500/10 px-1.5 py-0.5 font-mono text-[11px] font-bold text-accent-x">
+                <span className="rounded-md bg-blue-500/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-accent-x sm:text-[11px]">
                   {user.rating}
                 </span>
               </div>
