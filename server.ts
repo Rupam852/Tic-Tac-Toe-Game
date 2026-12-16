@@ -13,10 +13,19 @@ dotenv.config();
 import fs from "fs";
 import crypto from "crypto";
 import { WebSocketServer, WebSocket } from "ws";
-import { createServer as createViteServer } from "vite";
 import { User, GameRoom, GameState, MatchHistoryItem, LeaderboardEntry, BoardState, GameStatus } from "./src/types";
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
+
+function safeSend(ws: WebSocket | undefined | null, data: string | object) {
+  if (!ws || ws.readyState !== WebSocket.OPEN) return;
+  try {
+    const serialized = typeof data === "string" ? data : JSON.stringify(data);
+    ws.send(serialized);
+  } catch (err) {
+    console.error("[WS SafeSend Error]", err);
+  }
+}
 
 // Memory-based tracking of active rooms and connections
 const activeRooms = new Map<string, GameRoom>(); // roomId -> GameRoom
@@ -79,21 +88,40 @@ async function startServer() {
     next();
   });
 
-  // Simple Ping Endpoint for Cron Jobs/Keep-Alive monitors to prevent Render sleep spin-down
-  app.get("/ping", (req, res) => {
-    res.status(200).json({ status: "alive", timestamp: Date.now() });
+  // Health / Ping Endpoints for Cron Jobs & Render Keep-Alive monitors
+  const healthHandler = (_req: express.Request, res: express.Response) => {
+    res.status(200).json({
+      status: "alive",
+      uptime: Math.floor(process.uptime()),
+      timestamp: Date.now(),
+    });
+  };
+  app.get("/ping", healthHandler);
+  app.get("/health", healthHandler);
+  app.get("/healthz", healthHandler);
+
+  server.on("error", (err) => {
+    console.error("[HTTP Server Error]", err);
   });
 
-
+  wss.on("error", (err) => {
+    console.error("[WSS Error]", err);
+  });
 
   // Handle WebSocket Connection
   server.on("upgrade", (request, socket, head) => {
-    const pathname = new URL(request.url || "", `http://${request.headers.host}`).pathname;
-    if (pathname === "/ws") {
-      wss.handleUpgrade(request, socket, head, (ws) => {
-        wss.emit("connection", ws, request);
-      });
-    } else {
+    try {
+      const host = request.headers.host || "localhost";
+      const pathname = new URL(request.url || "/", `http://${host}`).pathname;
+      if (pathname === "/ws") {
+        wss.handleUpgrade(request, socket, head, (ws) => {
+          wss.emit("connection", ws, request);
+        });
+      } else {
+        socket.destroy();
+      }
+    } catch (err) {
+      console.error("[WS Upgrade Error]", err);
       socket.destroy();
     }
   });
@@ -113,29 +141,36 @@ async function startServer() {
       }
     });
     wss.clients.forEach((client) => {
-      if (client.readyState === WebSocket.OPEN) {
-        client.send(payload);
-      }
+      safeSend(client, payload);
     });
   };
 
-  // Stale connection cleanup: Ping all connected WebSocket clients every 1.5 seconds to flush inactive apps
+  // Stale connection cleanup: Ping all connected WebSocket clients every 25 seconds
   const heartbeatInterval = setInterval(() => {
     wss.clients.forEach((ws: any) => {
-      if (ws.isAlive === false) {
-        console.log("[Heartbeat] Terminating inactive/closed client connection");
-        return ws.terminate();
+      try {
+        if (ws.isAlive === false) {
+          console.log("[Heartbeat] Terminating inactive/closed client connection");
+          return ws.terminate();
+        }
+        ws.isAlive = false;
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.ping();
+        }
+      } catch (err) {
+        console.error("[Heartbeat Error]", err);
       }
-      ws.isAlive = false;
-      ws.ping();
     });
-  }, 1500);
+  }, 25000);
 
   wss.on("connection", (ws: any) => {
     console.log("[WS Connection] A new client has connected to the WebSocket server");
     ws.isAlive = true;
     ws.on("pong", () => {
       ws.isAlive = true;
+    });
+    ws.on("error", (err: Error) => {
+      console.error("[WS Client Error]", err.message);
     });
 
     // Broadcast the new online count immediately to everyone
@@ -145,9 +180,7 @@ async function startServer() {
     let currentRoomId: string | null = null;
 
     const sendJson = (data: any) => {
-      if (ws.readyState === WebSocket.OPEN) {
-        ws.send(JSON.stringify(data));
-      }
+      safeSend(ws, data);
     };
 
     const broadcastToRoom = (roomId: string, data: any) => {
@@ -155,18 +188,18 @@ async function startServer() {
       if (!room) return;
       
       const pX = activeSockets.get(room.state.playerX.uid);
-      if (pX) pX.socket.send(JSON.stringify(data));
+      if (pX) safeSend(pX.socket, data);
 
       if (room.state.playerO) {
         const pO = activeSockets.get(room.state.playerO.uid);
-        if (pO) pO.socket.send(JSON.stringify(data));
+        if (pO) safeSend(pO.socket, data);
       }
     };
 
     ws.on("message", (msgStr: string) => {
       try {
         const message = JSON.parse(msgStr);
-        const { type, payload } = message;
+        const { type, payload = {} } = message || {};
         console.log(`[WS Message] Received type: "${type}" for currentUserId: "${currentUserId}"`);
 
         switch (type) {
@@ -265,6 +298,10 @@ async function startServer() {
             if (!joiner) return;
 
             const { code } = payload;
+            if (typeof code !== "string" || !code.trim()) {
+              sendJson({ type: "error", payload: { message: "Invalid room code!" } });
+              return;
+            }
             const formattedCode = code.trim().toUpperCase();
             let targetRoom: GameRoom | null = null;
             let codeExistsAtAll = false;
@@ -323,13 +360,13 @@ async function startServer() {
               const challengeCode = "CHALLENGE_" + generateRoomCode();
               
               // Direct socket notification to target
-              opponent.socket.send(JSON.stringify({
+              safeSend(opponent.socket, {
                 type: "incoming_challenge",
                 payload: {
                   challenger: challenger.user,
                   challengeCode
                 }
-              }));
+              });
               
               sendJson({ type: "challenge_sent" });
             } else {
@@ -341,6 +378,7 @@ async function startServer() {
           // Play move inside online matches
           case "play_move": {
             const { roomId, cellIndex } = payload;
+            if (typeof cellIndex !== "number" || cellIndex < 0 || cellIndex > 8) return;
             const room = activeRooms.get(roomId);
             if (!room || room.state.status !== "playing") return;
 
@@ -497,10 +535,10 @@ async function startServer() {
             if (notifyUid) {
               const oppSocket = activeSockets.get(notifyUid);
               if (oppSocket) {
-                oppSocket.socket.send(JSON.stringify({
+                safeSend(oppSocket.socket, {
                   type: "opponent_disconnected",
                   payload: { message: "Opponent left the match." }
-                }));
+                });
               }
             }
 
@@ -555,10 +593,10 @@ async function startServer() {
               if (notifyUid) {
                 const oppSocket = activeSockets.get(notifyUid);
                 if (oppSocket) {
-                  oppSocket.socket.send(JSON.stringify({
+                  safeSend(oppSocket.socket, {
                     type: "opponent_disconnected",
                     payload: { message: "Opponent disconnected from room." }
-                  }));
+                  });
                 }
               }
               // Clear auto-expiry timer
@@ -578,30 +616,62 @@ async function startServer() {
   });
 
   // Serve static assets in production or coordinate developer server middleware
-  if (process.env.NODE_ENV !== "production") {
-    // Inject Vite dev middleware
+  const isProduction = process.env.NODE_ENV === "production" || (process.argv[1] && process.argv[1].endsWith("server.cjs"));
+  if (!isProduction) {
+    // Inject Vite dev middleware dynamically so production doesn't load Vite
+    const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa",
     });
     app.use(vite.middlewares);
   } else {
-    // Server static directory
+    // Serve static directory if built, otherwise respond cleanly to root/fallback probes
     const distPath = path.join(process.cwd(), "dist");
-    app.use(express.static(distPath));
-    app.get("*", (req, res) => {
-      res.sendFile(path.join(distPath, "index.html"));
+    const indexPath = path.join(distPath, "index.html");
+    if (fs.existsSync(distPath)) {
+      app.use(express.static(distPath));
+    }
+    app.get("*", (_req, res) => {
+      if (fs.existsSync(indexPath)) {
+        res.sendFile(indexPath);
+      } else {
+        res.status(200).json({ status: "alive", service: "tic-tac-toe-backend" });
+      }
     });
   }
 
-  // Bind to port 3000
+  // Bind to platform-assigned PORT (e.g. Render's process.env.PORT) or fallback 3000
   server.listen(PORT, "0.0.0.0", () => {
-    console.log(`Server is running at http://localhost:${PORT}`);
+    console.log(`Server is running at http://0.0.0.0:${PORT}`);
   });
 
   server.on("close", () => {
     clearInterval(heartbeatInterval);
   });
+
+  const shutdown = (signal: string) => {
+    console.log(`[Server] Received ${signal}, shutting down gracefully...`);
+    clearInterval(heartbeatInterval);
+    server.close(() => {
+      process.exit(0);
+    });
+    setTimeout(() => process.exit(0), 5000).unref();
+  };
+
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
+  process.on("SIGINT", () => shutdown("SIGINT"));
 }
 
-startServer();
+process.on("uncaughtException", (err) => {
+  console.error("[Uncaught Exception]", err);
+});
+
+process.on("unhandledRejection", (reason) => {
+  console.error("[Unhandled Rejection]", reason);
+});
+
+startServer().catch((err) => {
+  console.error("[Fatal Startup Error]", err);
+  process.exit(1);
+});
