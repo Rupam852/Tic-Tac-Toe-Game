@@ -22,7 +22,11 @@ import {
   Sparkles,
   Share2,
   Copy,
-  Download
+  Download,
+  Sun,
+  Moon,
+  Home,
+  Gamepad2
 } from "lucide-react";
 import { User, UserSettings, GameRoom } from "./types";
 import { playSound } from "./utils/audio";
@@ -33,6 +37,7 @@ import { Button } from "./components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./components/ui/card";
 import { Badge } from "./components/ui/badge";
 import { Input } from "./components/ui/input";
+import { Logo } from "./components/Logo";
 
 export default function App() {
   // Navigation & Mode States
@@ -730,7 +735,8 @@ export default function App() {
 
       {/* Sticky Header Navigation */}
       <header className="sticky top-0 z-40 border-b border-border bg-surface/95">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+          {/* Brand Lockup */}
           <button
             type="button"
             onClick={() => {
@@ -738,24 +744,132 @@ export default function App() {
               setActiveGameMode(null);
               setActiveView("landing");
             }}
-            className="group flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="group flex shrink-0 items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <img
-              src="/logo.png"
-              alt="Tic-Tac-Toe Live Logo"
-              className="h-9 w-9 rounded-xl border border-border object-cover shadow-xs transition-transform duration-150 group-hover:scale-105 group-active:scale-95"
-            />
-            <div className="flex items-center gap-2">
-              <span className="text-base font-extrabold tracking-tight text-foreground">
-                Tic-Tac-Toe
+            <Logo className="h-9 w-9 transition-transform duration-150 group-hover:scale-105 group-active:scale-95" />
+            <div className="flex flex-col items-start">
+              <div className="flex items-center gap-1.5">
+                <span className="text-sm font-extrabold tracking-tight text-foreground sm:text-base">
+                  Tic-Tac-Toe
+                </span>
+                <Badge variant="primary" className="rounded-md px-1.5 py-0 text-[10px] uppercase">
+                  Live
+                </Badge>
+              </div>
+              <span className="hidden text-[10px] font-medium text-muted-foreground sm:block">
+                Real-Time Arena
               </span>
-              <Badge variant="primary" className="rounded-md px-1.5 py-0.5 text-[10px] uppercase">
-                Live
-              </Badge>
             </div>
           </button>
 
-          <div className="flex items-center gap-2.5">
+          {/* Center Segmented Navigation (Desktop) */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden items-center gap-1 rounded-2xl border border-border bg-muted/70 p-1 md:flex"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                playSound("click", settings.soundVolume);
+                setActiveGameMode(null);
+                setActiveView("landing");
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                !activeGameMode && activeView === "landing"
+                  ? "bg-surface text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Home className="h-3.5 w-3.5" />
+              Home
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                playSound("click", settings.soundVolume);
+                setActiveGameMode(null);
+                setActiveView("menu");
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                !activeGameMode && activeView === "menu"
+                  ? "bg-surface text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Gamepad2 className="h-3.5 w-3.5" />
+              Lobby
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                playSound("click", settings.soundVolume);
+                setDifficulty("medium");
+                setOnlineRoom(null);
+                setActiveGameMode("single");
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                activeGameMode === "single"
+                  ? "bg-surface text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Monitor className="h-3.5 w-3.5" />
+              Vs Bot
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                playSound("click", settings.soundVolume);
+                setOnlineRoom(null);
+                setActiveGameMode("local");
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                activeGameMode === "local"
+                  ? "bg-surface text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Users className="h-3.5 w-3.5" />
+              Local
+            </button>
+          </nav>
+
+          {/* Right Controls & User Pill */}
+          <div className="flex shrink-0 items-center gap-2">
+            {/* Live Online Count Pill */}
+            <div
+              className="hidden items-center gap-1.5 rounded-xl border border-border bg-background px-2.5 py-1.5 text-[11px] font-semibold text-muted-foreground lg:flex"
+              title="Players currently connected"
+            >
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  socket?.readyState === WebSocket.OPEN ? "bg-emerald-500" : "bg-amber-500"
+                }`}
+              />
+              <span className="font-mono text-foreground">{lobbyOnlineCount}</span>
+              <span>Online</span>
+            </div>
+
+            {/* Quick Theme Toggle */}
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label="Toggle color theme"
+              onClick={() => {
+                playSound("click", settings.soundVolume);
+                setSettings({ ...settings, darkMode: !settings.darkMode });
+              }}
+              title={settings.darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              className="h-9 w-9"
+            >
+              {settings.darkMode ? (
+                <Sun className="h-4 w-4 text-amber-400" />
+              ) : (
+                <Moon className="h-4 w-4 text-slate-700" />
+              )}
+            </Button>
+
+            {/* Preferences Button */}
             <Button
               id="open-settings-overlay"
               variant="outline"
@@ -766,18 +880,20 @@ export default function App() {
                 setShowSettings(true);
               }}
               title="Preferences"
+              className="h-9 w-9"
             >
               <Sliders className="h-4 w-4" />
             </Button>
 
-            {/* User Rating Pill */}
+            {/* User Profile & Rating Chip */}
             {user && (
               <div className="flex items-center gap-2 rounded-xl border border-border bg-background px-2.5 py-1.5 text-xs font-semibold shadow-xs">
-                <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500"></span>
-                <span className="hidden max-w-[90px] truncate text-foreground sm:inline">
+                <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[10px] font-bold text-accent-x">
+                  {user.username.charAt(0).toUpperCase()}
+                </div>
+                <span className="hidden max-w-[85px] truncate text-foreground sm:inline">
                   {user.username}
                 </span>
-                <span className="inline font-bold text-foreground sm:hidden">You</span>
                 <span className="rounded-md bg-blue-500/10 px-1.5 py-0.5 font-mono text-[11px] font-bold text-accent-x">
                   {user.rating}
                 </span>
