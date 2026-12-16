@@ -9,6 +9,9 @@ import { ArrowLeft, RotateCcw, Monitor, Users, Globe, Send, MessageCircleCode, S
 import { BoardState, GameState, User } from "../types";
 import { playSound } from "../utils/audio";
 import { safeSessionStorage } from "../utils/storage";
+import { Button } from "./ui/button";
+import { Badge } from "./ui/badge";
+import { Input } from "./ui/input";
 
 interface GameAreaProps {
   mode: "single" | "local" | "online";
@@ -509,163 +512,146 @@ export default function GameArea({
   };
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-2 py-4">
+    <div className="mx-auto w-full max-w-4xl px-2 py-2 sm:py-4">
       {/* Navigation and Title Row */}
-      <div className="flex items-center justify-between pb-4 border-b border-zinc-100 dark:border-zinc-800 mb-6 gap-2 flex-wrap sm:flex-nowrap">
-        <button
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
+        <Button
           id="exit-game-area-btn"
+          variant="outline"
+          size="sm"
           onClick={() => {
             playSound("click", soundVolume);
             clearSessionStorage();
-            // Also let's clear the persistent session wins
             safeSessionStorage.removeItem("session_wins_x");
             safeSessionStorage.removeItem("session_wins_o");
             safeSessionStorage.removeItem("session_draws");
             onExit();
           }}
-          className="flex items-center gap-1 sm:gap-1.5 rounded-xl border border-slate-200 px-2.5 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-slate-600 dark:border-slate-800 dark:text-slate-300 transition-all hover:bg-slate-50 dark:hover:bg-slate-900 hover:scale-[1.03] active:scale-[0.97] duration-155 whitespace-nowrap shrink-0"
         >
-          <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-          <span className="hidden xs:inline">Leave Match</span>
-          <span className="inline xs:hidden">Leave</span>
-        </button>
+          <ArrowLeft className="h-4 w-4" />
+          <span>Leave Match</span>
+        </Button>
 
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0 justify-end flex-wrap sm:flex-nowrap">
+        <div className="flex items-center gap-2 sm:gap-3">
           {mode === "online" && timeLeft && (
-            <div className="flex items-center gap-1 bg-rose-500/10 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 px-2 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-extrabold shadow-sm border border-rose-500/20 shrink-0">
-              <span className="h-1 sm:h-1.5 w-1 sm:w-1.5 rounded-full bg-rose-500 animate-ping"></span>
-              <span className="hidden xs:inline">Expires in {timeLeft}</span>
-              <span className="inline xs:hidden">{timeLeft}</span>
-            </div>
+            <Badge variant="rose" className="font-mono">
+              <span className="h-1.5 w-1.5 rounded-full bg-rose-500"></span>
+              <span className="hidden sm:inline">Expires in {timeLeft}</span>
+              <span className="inline sm:hidden">{timeLeft}</span>
+            </Badge>
           )}
 
-          <div className="flex items-center gap-1 sm:gap-1.5 text-slate-500 dark:text-slate-400 shrink-0">
-            {mode === "single" && <Monitor className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-blue-500 animate-pulse" />}
-            {mode === "local" && <Users className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-blue-500 animate-pulse" />}
-            {mode === "online" && <Globe className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-blue-500 animate-pulse" />}
-            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">
-              <span className="hidden sm:inline">
-                {mode === "single" 
-                  ? "Vs Robot" 
-                  : mode === "local" 
-                  ? "Pass & Play" 
-                  : "10-Min Room"}
-              </span>
-              <span className="inline sm:hidden">
-                {mode === "single" 
-                  ? "Vs Robot" 
-                  : mode === "local" 
-                  ? "Local" 
-                  : "Online"}
-              </span>
+          <Badge variant="default" className="px-3 py-1">
+            {mode === "single" && <Monitor className="h-3.5 w-3.5 text-accent-x" />}
+            {mode === "local" && <Users className="h-3.5 w-3.5 text-accent-o" />}
+            {mode === "online" && <Globe className="h-3.5 w-3.5 text-accent-x" />}
+            <span>
+              {mode === "single"
+                ? "Vs Robot"
+                : mode === "local"
+                ? "Pass & Play"
+                : "10-Min Room"}
             </span>
-          </div>
+          </Badge>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12">
         {/* Playable Arena Column */}
-        <div className="md:col-span-7 flex flex-col items-center">
-          
-          {/* GORGEOUS PLAYER VS PLAYER CARD PANEL */}
-          <div className="w-full max-w-sm mb-4 bg-slate-900/60 border border-slate-850 rounded-2xl p-3 flex items-center justify-between shadow-md relative overflow-hidden">
-            {/* Background glows */}
-            <div className="absolute inset-0 pointer-events-none opacity-20">
-              <div className="absolute top-0 left-0 w-1/2 h-full bg-blue-500/10 blur-xl"></div>
-              <div className="absolute top-0 right-0 w-1/2 h-full bg-rose-500/10 blur-xl"></div>
-            </div>
-
+        <div className={`flex flex-col items-center ${mode === "online" ? "md:col-span-7" : "md:col-span-12"}`}>
+          {/* Player Matchup Card */}
+          <div className="mb-4 flex w-full max-w-sm items-center justify-between rounded-2xl border border-border bg-surface p-3 shadow-xs">
             {/* Player X Info */}
-            <div className={`flex-1 flex flex-col items-start min-w-0 z-10 p-1 sm:p-2 rounded-xl border transition-all duration-200 ${isXActive ? "border-blue-500/35 bg-blue-500/5 shadow-[0_0_12px_rgba(59,130,246,0.15)]" : "border-transparent"}`}>
-              <div className="flex items-center gap-1 sm:gap-1.5 max-w-full">
-                <span className="text-[9px] sm:text-[10px] font-black uppercase bg-blue-500/10 text-blue-400 border border-blue-500/20 px-1 sm:px-1.5 py-0.5 rounded shrink-0">X</span>
-                <span className="text-[10px] sm:text-xs font-bold text-slate-200 truncate">
-                  {mode === "online" ? (
-                    onlineRoom?.state.playerX.uid === user?.uid ? (
-                      <>
-                        <span className="hidden sm:inline">Player 1 (You)</span>
-                        <span className="inline sm:hidden">P1 (You)</span>
-                      </>
-                    ) : (
-                      <>
-                        <span className="hidden sm:inline">Player 1</span>
-                        <span className="inline sm:hidden">P1</span>
-                      </>
-                    )
-                  ) : "Player 1"}
+            <div
+              className={`flex min-w-0 flex-1 flex-col items-start rounded-xl border p-2 transition-colors duration-150 ${
+                isXActive
+                  ? "border-blue-500/40 bg-blue-500/10"
+                  : "border-transparent"
+              }`}
+            >
+              <div className="flex max-w-full items-center gap-1.5">
+                <span className="shrink-0 rounded-md border border-blue-500/20 bg-blue-500/10 px-1.5 py-0.5 text-[10px] font-bold text-accent-x">
+                  X
+                </span>
+                <span className="truncate text-xs font-bold text-foreground">
+                  {mode === "online"
+                    ? onlineRoom?.state.playerX.uid === user?.uid
+                      ? "P1 (You)"
+                      : "Player 1"
+                    : "Player 1"}
                 </span>
               </div>
-              <span className="text-[8px] sm:text-[9px] text-slate-400 truncate mt-0.5 font-mono max-w-[65px] sm:max-w-[100px]">
-                {mode === "online" 
-                  ? onlineRoom?.state.playerX.username 
-                  : mode === "single" 
-                  ? user?.username 
+              <span className="mt-0.5 max-w-[90px] truncate font-mono text-[10px] text-muted-foreground">
+                {mode === "online"
+                  ? onlineRoom?.state.playerX.username
+                  : mode === "single"
+                  ? user?.username
                   : "Local Play"}
               </span>
               {mode === "online" && (
-                <span className="text-[8px] sm:text-[9px] text-blue-400 font-semibold mt-0.5">
-                  Elo: {onlineRoom?.state.playerX.rating}
+                <span className="mt-0.5 text-[10px] font-semibold text-accent-x">
+                  Elo {onlineRoom?.state.playerX.rating}
                 </span>
               )}
             </div>
 
             {/* VS Divider with central scores */}
-            <div className="flex flex-col items-center px-1.5 sm:px-3 shrink-0 z-10">
-              <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">VS</span>
+            <div className="flex shrink-0 flex-col items-center px-2 sm:px-3">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                VS
+              </span>
               {mode === "online" ? (
-                <div className="flex items-center gap-1 bg-slate-950 px-1.5 sm:px-2.5 py-0.5 rounded-full border border-slate-805 text-[10px] sm:text-[11px] font-black font-mono text-slate-350 mt-1" title={`Draws: ${onlineRoom?.state.draws || 0}`}>
+                <div
+                  className="mt-1 flex items-center gap-1 rounded-full border border-border bg-muted px-2.5 py-0.5 font-mono text-xs font-bold text-foreground"
+                  title={`Draws: ${onlineRoom?.state.draws || 0}`}
+                >
                   <span>{onlineRoom?.state.scoreX || 0}</span>
-                  <span className="text-slate-650">:</span>
+                  <span className="text-muted-foreground">:</span>
                   <span>{onlineRoom?.state.scoreO || 0}</span>
                 </div>
               ) : (
-                <div className="flex items-center gap-1 bg-slate-950 px-1.5 sm:px-2.5 py-0.5 rounded-full border border-slate-800 text-[10px] sm:text-[11px] font-black font-mono text-slate-350 mt-1">
+                <div className="mt-1 flex items-center gap-1 rounded-full border border-border bg-muted px-2.5 py-0.5 font-mono text-xs font-bold text-foreground">
                   <span>{sessionWinsX}</span>
-                  <span className="text-slate-650">:</span>
+                  <span className="text-muted-foreground">:</span>
                   <span>{sessionWinsO}</span>
                 </div>
               )}
             </div>
 
             {/* Player O Info */}
-            <div className={`flex-1 flex flex-col items-end min-w-0 z-10 p-1 sm:p-2 rounded-xl border transition-all duration-200 ${isOActive ? "border-rose-500/35 bg-rose-500/5 shadow-[0_0_12px_rgba(244,63,94,0.15)]" : "border-transparent"}`}>
-              <div className="flex items-center gap-1 sm:gap-1.5 max-w-full">
-                <span className="text-[10px] sm:text-xs font-bold text-slate-200 truncate">
-                  {mode === "online" ? (
-                    onlineRoom?.state.playerO ? (
-                      onlineRoom.state.playerO.uid === user?.uid ? (
-                        <>
-                          <span className="hidden sm:inline">Player 2 (You)</span>
-                          <span className="inline sm:hidden">P2 (You)</span>
-                        </>
-                      ) : (
-                        <>
-                          <span className="hidden sm:inline">Player 2</span>
-                          <span className="inline sm:hidden">P2</span>
-                        </>
-                      )
-                    ) : (
-                      <>
-                        <span className="hidden sm:inline">Waiting...</span>
-                        <span className="inline sm:hidden">Wait...</span>
-                      </>
-                    )
-                  ) : mode === "single"
-                  ? "Robot"
-                  : "Player 2"}
+            <div
+              className={`flex min-w-0 flex-1 flex-col items-end rounded-xl border p-2 transition-colors duration-150 ${
+                isOActive
+                  ? "border-rose-500/40 bg-rose-500/10"
+                  : "border-transparent"
+              }`}
+            >
+              <div className="flex max-w-full items-center gap-1.5">
+                <span className="truncate text-xs font-bold text-foreground">
+                  {mode === "online"
+                    ? onlineRoom?.state.playerO
+                      ? onlineRoom.state.playerO.uid === user?.uid
+                        ? "P2 (You)"
+                        : "Player 2"
+                      : "Waiting..."
+                    : mode === "single"
+                    ? "Robot"
+                    : "Player 2"}
                 </span>
-                <span className="text-[9px] sm:text-[10px] font-black uppercase bg-rose-500/10 text-rose-400 border border-rose-500/20 px-1 sm:px-1.5 py-0.5 rounded shrink-0">O</span>
+                <span className="shrink-0 rounded-md border border-rose-500/20 bg-rose-500/10 px-1.5 py-0.5 text-[10px] font-bold text-accent-o">
+                  O
+                </span>
               </div>
-              <span className="text-[8px] sm:text-[9px] text-slate-400 truncate mt-0.5 font-mono max-w-[65px] sm:max-w-[100px]">
-                {mode === "online" 
-                  ? (onlineRoom?.state.playerO?.username || "Connecting...") 
-                  : mode === "single" 
-                  ? "AI (Medium)" 
+              <span className="mt-0.5 max-w-[90px] truncate font-mono text-[10px] text-muted-foreground">
+                {mode === "online"
+                  ? onlineRoom?.state.playerO?.username || "Connecting..."
+                  : mode === "single"
+                  ? "AI (Medium)"
                   : "Local Play"}
               </span>
               {mode === "online" && onlineRoom?.state.playerO && (
-                <span className="text-[8px] sm:text-[9px] text-rose-400 font-semibold mt-0.5">
-                  Elo: {onlineRoom.state.playerO.rating}
+                <span className="mt-0.5 text-[10px] font-semibold text-accent-o">
+                  Elo {onlineRoom.state.playerO.rating}
                 </span>
               )}
             </div>
@@ -673,67 +659,67 @@ export default function GameArea({
 
           {/* Active status Banner */}
           <div className="mb-4 text-center">
-            <motion.h4
-              animate={{ scale: highlightTurn ? [1, 1.03, 1] : 1 }}
-              transition={{ repeat: Infinity, duration: 1.5 }}
-              className={`text-sm font-bold tracking-tight rounded-full px-5 py-1.5 ${
+            <div
+              role="status"
+              aria-live="polite"
+              className={`inline-flex items-center rounded-full border px-4 py-1.5 text-xs font-bold tracking-tight transition-colors ${
                 highlightTurn
-                  ? "bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400"
-                  : "text-slate-700 dark:text-slate-350"
+                  ? "border-blue-500/30 bg-blue-500/10 text-accent-x"
+                  : "border-border bg-surface text-foreground"
               }`}
             >
               {statusMessage}
-            </motion.h4>
+            </div>
           </div>
 
-          {/* Core Interactive Board Grid (Touch area exceeds 44px boundaries) */}
-          <div className="relative aspect-square w-full max-w-sm rounded-2xl bg-slate-100 p-4 border border-slate-200/50 dark:bg-[#0B1120]/45 dark:border-slate-800 shadow-md overflow-hidden">
-            
+          {/* Core Interactive Board Grid */}
+          <div className="relative aspect-square w-full max-w-sm overflow-hidden rounded-2xl border border-border bg-muted/60 p-3.5 shadow-sm">
             {/* Expiry overlay */}
             {isExpired && (
-              <div className="absolute inset-0 bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-center text-center p-6 z-30 space-y-4">
-                <h3 className="text-xl font-black text-rose-500 uppercase tracking-wider">Room Expired!</h3>
-                <p className="text-xs text-slate-350 max-w-xs leading-relaxed">
-                  This room has reached its 10-minute active lifetime limit and has been automatically terminated.
+              <div className="absolute inset-0 z-30 flex flex-col items-center justify-center space-y-4 bg-surface/95 p-6 text-center">
+                <h3 className="text-lg font-extrabold uppercase tracking-wide text-rose-500">
+                  Room Expired
+                </h3>
+                <p className="max-w-xs text-xs leading-relaxed text-muted-foreground">
+                  This room reached its 10-minute lifetime limit and has been closed.
                 </p>
-                <button
-                  onClick={onExit}
-                  className="rounded-xl bg-blue-600 hover:bg-blue-500 py-2.5 px-6 text-xs font-bold text-white transition-all duration-150 shadow-md shadow-blue-500/20"
-                >
+                <Button onClick={onExit} variant="primary" size="md">
                   Return to Lobby
-                </button>
+                </Button>
               </div>
             )}
 
-            <div className="grid grid-cols-3 gap-3 h-full w-full">
+            <div className="grid h-full w-full grid-cols-3 gap-3">
               {currentBoard.map((cellValue, idx) => {
                 const isSelectedCellInWinLine = currentWinningStreak?.includes(idx);
+                const isDisabled =
+                  (mode === "online" && onlineRoom?.state.status !== "playing") ||
+                  (mode === "online" && onlineRoom?.state.turn !== user?.uid);
                 return (
                   <button
                     key={idx}
                     id={`grid-cell-${idx}`}
+                    type="button"
+                    aria-label={`Cell ${idx + 1}: ${cellValue ? cellValue : "empty"}`}
                     onClick={() => handleCellClick(idx)}
-                    className={`relative flex items-center justify-center rounded-xl bg-white shadow-xs transition-all duration-150 touch-manipulation hover:scale-102 hover:shadow-md dark:bg-slate-900 border border-slate-150 dark:border-slate-800 ${
+                    className={`relative flex min-h-[84px] touch-manipulation items-center justify-center rounded-xl border transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       isSelectedCellInWinLine
-                        ? "bg-blue-600 text-white dark:bg-blue-500 border-blue-500"
-                        : "text-slate-800 dark:text-slate-100"
+                        ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                        : "border-border bg-surface text-foreground hover:bg-surface-elevated active:scale-[0.97]"
                     }`}
-                    style={{ minHeight: "84px" }}
-                    disabled={
-                      (mode === "online" && onlineRoom?.state.status !== "playing") ||
-                      (mode === "online" && onlineRoom?.state.turn !== user?.uid)
-                    }
+                    disabled={isDisabled}
                   >
                     {cellValue && (
                       <motion.span
-                        initial={{ opacity: 0, scale: 0.2 }}
+                        initial={{ opacity: 0, scale: 0.5 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        className={`font-sans font-black text-4xl select-none ${
+                        transition={{ duration: 0.12, ease: "easeOut" }}
+                        className={`select-none font-sans text-4xl font-black ${
                           isSelectedCellInWinLine
-                            ? "text-white"
+                            ? "text-primary-foreground"
                             : cellValue === "X"
-                            ? "text-blue-500 font-sans tracking-tighter"
-                            : "text-rose-500 font-sans"
+                            ? "text-accent-x"
+                            : "text-accent-o"
                         }`}
                       >
                         {cellValue}
@@ -747,20 +733,32 @@ export default function GameArea({
 
           {/* Quick Score Counter summary */}
           {mode !== "online" && (
-            <div className="mt-6 flex justify-around w-full max-w-sm bg-zinc-50 dark:bg-zinc-950/35 p-3.5 rounded-xl text-center border border-zinc-100 dark:border-zinc-850">
+            <div className="mt-5 flex w-full max-w-sm justify-around rounded-2xl border border-border bg-surface p-3.5 text-center shadow-xs">
               <div>
-                <p className="text-[10px] uppercase tracking-wider font-semibold text-zinc-400">Wins (X)</p>
-                <p className="text-sm font-mono font-bold text-zinc-900 dark:text-zinc-50 mt-0.5">{sessionWinsX}</p>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  Wins (X)
+                </p>
+                <p className="mt-0.5 font-mono text-sm font-bold text-accent-x">
+                  {sessionWinsX}
+                </p>
               </div>
-              <div className="border-r border-zinc-200/60 dark:border-zinc-800"></div>
+              <div className="border-r border-border"></div>
               <div>
-                <p className="text-[10px] uppercase tracking-wider font-semibold text-zinc-400">Draws</p>
-                <p className="text-sm font-mono font-bold text-zinc-900 dark:text-zinc-50 mt-0.5">{sessionDraws}</p>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  Draws
+                </p>
+                <p className="mt-0.5 font-mono text-sm font-bold text-foreground">
+                  {sessionDraws}
+                </p>
               </div>
-              <div className="border-r border-zinc-200/60 dark:border-zinc-800"></div>
+              <div className="border-r border-border"></div>
               <div>
-                <p className="text-[10px] uppercase tracking-wider font-semibold text-zinc-400">Wins (O)</p>
-                <p className="text-sm font-mono font-bold text-zinc-900 dark:text-zinc-50 mt-0.5">{sessionWinsO}</p>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  Wins (O)
+                </p>
+                <p className="mt-0.5 font-mono text-sm font-bold text-accent-o">
+                  {sessionWinsO}
+                </p>
               </div>
             </div>
           )}
@@ -769,85 +767,93 @@ export default function GameArea({
           {currentWinner && (
             <div className="mt-5 w-full max-w-sm space-y-2.5">
               {mode === "online" ? (
-                /* Online Match Rematches controls */
-                <div className="rounded-xl bg-blue-50/50 p-4 border border-blue-100 text-center dark:bg-[#0B1120]/60 dark:border-slate-800">
+                <div className="rounded-2xl border border-border bg-surface p-4 text-center shadow-xs">
                   {onlineRoom.state.rematchRequestedBy ? (
                     onlineRoom.state.rematchRequestedBy === user?.uid ? (
-                      <p className="text-xs text-blue-600 dark:text-blue-400 font-medium">Waiting for opponent to accept rematch...</p>
+                      <p className="text-xs font-medium text-accent-x">
+                        Waiting for opponent to accept rematch...
+                      </p>
                     ) : (
                       <div className="space-y-3">
-                        <p className="text-xs text-blue-700 dark:text-blue-300 font-semibold font-sans">
-                          {onlineRoom.state.rematchRequestedBy === onlineRoom.state.playerX.uid ? "Player 1" : "Player 2"} requested a rematch!
+                        <p className="text-xs font-semibold text-foreground">
+                          {onlineRoom.state.rematchRequestedBy === onlineRoom.state.playerX.uid
+                            ? "Player 1"
+                            : "Player 2"}{" "}
+                          requested a rematch!
                         </p>
-                        <button
+                        <Button
                           id="accept-online-rematch-btn"
                           onClick={() => {
                             playSound("click", soundVolume);
                             onSendRestart();
                           }}
-                          className="w-full rounded-xl bg-blue-600 py-2.5 text-xs font-bold text-white transition-all hover:bg-blue-500 hover:scale-[1.02] active:scale-[0.98] duration-155 shadow-md shadow-blue-500/10"
+                          className="w-full"
                         >
-                          Accept Rematch Offer
-                        </button>
+                          Accept Rematch
+                        </Button>
                       </div>
                     )
                   ) : (
-                    <button
+                    <Button
                       id="request-online-rematch-btn"
                       onClick={() => {
                         playSound("click", soundVolume);
                         onSendRestart();
                       }}
-                      className="w-full rounded-xl bg-blue-600 py-2.5 text-xs font-bold text-white transition-all hover:bg-blue-500 hover:scale-[1.02] active:scale-[0.98] duration-155 shadow-md shadow-blue-500/10"
+                      className="w-full"
                     >
-                      Offer Game Rematch
-                    </button>
+                      Request Rematch
+                    </Button>
                   )}
                 </div>
               ) : (
-                /* Local & Single match resets */
-                <button
+                <Button
                   id="local-rematch-btn"
                   onClick={handleLocalReset}
-                  className="flex items-center justify-center gap-2 w-full rounded-xl bg-blue-600 py-2.5 text-xs font-bold text-white transition-all hover:bg-blue-500 hover:scale-[1.02] active:scale-[0.98] duration-155 shadow-md shadow-blue-500/10"
+                  className="w-full"
                 >
                   <RotateCcw className="h-4 w-4" />
                   Play Again
-                </button>
+                </Button>
               )}
             </div>
           )}
         </div>
 
-        {/* Dynamic Communication Socket Chat Drawer (Online matches only) */}
+        {/* Live Chat Drawer (Online matches only) */}
         {mode === "online" && (
-          <div className="md:col-span-5 w-full flex flex-col h-96 md:h-[432px] bg-white rounded-xl border border-slate-200 dark:bg-[#0B1120]/45 dark:border-slate-800 p-4 shadow-sm overflow-hidden">
-            <h5 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider border-b pb-2 mb-3 flex items-center gap-1.5 dark:border-slate-800">
-              <MessageCircleCode className="h-4 w-4 text-blue-500" />
-              Room Live Chat & Taunts
+          <div className="flex h-96 w-full flex-col overflow-hidden rounded-2xl border border-border bg-surface p-4 shadow-xs md:col-span-5 md:h-[432px]">
+            <h5 className="mb-3 flex items-center gap-2 border-b border-border pb-2.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <MessageCircleCode className="h-4 w-4 text-accent-x" />
+              Room Chat
             </h5>
 
             {/* Chat Messages */}
-            <div className="flex-1 overflow-y-auto space-y-2.5 pr-1 text-xs">
+            <div className="flex-1 space-y-2.5 overflow-y-auto pr-1 text-xs">
               {chatMessages.length === 0 ? (
-                <div className="h-full flex items-center justify-center text-zinc-400 dark:text-zinc-600">
-                  No chat messages yet.
+                <div className="flex h-full items-center justify-center text-muted-foreground">
+                  No messages yet. Say hello!
                 </div>
               ) : (
                 chatMessages.map((msg, i) => {
+                  const isMine = msg.sender === (user?.username || "Guest");
                   return (
                     <div
                       key={i}
-                      className={`max-w-[85%] rounded-xl px-3 py-1.5 ${
-                        msg.sender === (user?.username || "Guest")
-                          ? "ml-auto bg-blue-600 text-white"
-                          : "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-100"
+                      className={`max-w-[85%] rounded-xl px-3 py-2 ${
+                        isMine
+                          ? "ml-auto bg-primary text-primary-foreground"
+                          : "bg-muted text-foreground"
                       }`}
                     >
-                      <p className="text-[9px] font-bold text-slate-550 dark:text-slate-400">
+                      <p
+                        className={`text-[10px] font-semibold ${
+                          isMine ? "text-primary-foreground/80" : "text-muted-foreground"
+                        }`}
+                      >
                         {getSenderDisplayName(msg.sender)}
                       </p>
-                      <p className="mt-0.5 leading-relaxed font-sans font-medium text-xs break-all text-slate-850 dark:text-slate-100">
+                      <p className="mt-0.5 break-words text-xs font-medium leading-relaxed">
                         {msg.content}
                       </p>
                     </div>
@@ -857,21 +863,23 @@ export default function GameArea({
               <div ref={chatBottomRef} />
             </div>
 
-            {/* Emoji and taunts triggers row */}
+            {/* Emoji and input row */}
             <div className="relative mt-3">
               <AnimatePresence>
                 {isEmojiTrayOpen && (
                   <motion.div
-                    initial={{ opacity: 0, y: 10 }}
+                    initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 10 }}
-                    className="absolute bottom-12 left-0 right-0 bg-slate-50 dark:bg-[#0B1120] p-2 rounded-xl grid grid-cols-4 gap-2 border border-slate-200 dark:border-slate-800 shadow-md"
+                    exit={{ opacity: 0, y: 8 }}
+                    transition={{ duration: 0.12 }}
+                    className="absolute bottom-12 left-0 right-0 grid grid-cols-4 gap-2 rounded-xl border border-border bg-surface-elevated p-2 shadow-lg"
                   >
                     {EMOJI_PRESETS.map((emoji) => (
                       <button
                         key={emoji}
+                        type="button"
                         onClick={() => handleEmojiClick(emoji)}
-                        className="text-lg hover:scale-125 transition-transform py-1 rounded-md"
+                        className="rounded-lg py-1.5 text-lg transition-transform hover:bg-muted active:scale-95"
                       >
                         {emoji}
                       </button>
@@ -880,35 +888,37 @@ export default function GameArea({
                 )}
               </AnimatePresence>
 
-              {/* Input Form */}
               <form onSubmit={handleSendChatSubmit} className="flex gap-2">
-                <button
+                <Button
                   id="emoji-tray-btn"
                   type="button"
+                  variant="secondary"
+                  size="icon"
+                  aria-label="Toggle emoji tray"
                   onClick={() => {
                     playSound("click", soundVolume);
                     setIsEmojiTrayOpen(!isEmojiTrayOpen);
                   }}
-                  className="rounded-lg p-2 bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 transition-all hover:bg-slate-200 dark:hover:bg-slate-700 hover:scale-108 active:scale-92 duration-155"
-                  title="Emoji list"
                 >
                   <Smile className="h-4 w-4" />
-                </button>
-                <input
+                </Button>
+                <Input
                   id="chat-input-text"
                   type="text"
-                  placeholder="Type taunts..."
+                  placeholder="Type a message..."
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
-                  className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs focus:ring-1 focus:ring-blue-500 dark:border-slate-800 dark:bg-[#0B1120] dark:text-white"
+                  className="flex-1"
                 />
-                <button
+                <Button
                   id="send-chat-payload-btn"
                   type="submit"
-                  className="rounded-lg bg-blue-600 p-2 text-white transition-all hover:bg-blue-500 hover:scale-108 active:scale-92 duration-155"
+                  variant="primary"
+                  size="icon"
+                  aria-label="Send message"
                 >
                   <Send className="h-4 w-4" />
-                </button>
+                </Button>
               </form>
             </div>
           </div>

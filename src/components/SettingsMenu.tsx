@@ -3,11 +3,12 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from "react";
+import React, { useEffect } from "react";
 import { motion } from "motion/react";
-import { X, Volume2, Moon, Sun, ShieldAlert, Sliders } from "lucide-react";
+import { X, Volume2, Moon, Sun, ShieldCheck, Sliders } from "lucide-react";
 import { UserSettings } from "../types";
 import { playSound } from "../utils/audio";
+import { Button } from "./ui/button";
 
 interface SettingsMenuProps {
   settings: UserSettings;
@@ -16,6 +17,14 @@ interface SettingsMenuProps {
 }
 
 export default function SettingsMenu({ settings, setSettings, onClose }: SettingsMenuProps) {
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
+
   const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = parseFloat(e.target.value);
     const updated = { ...settings, soundVolume: val };
@@ -40,69 +49,81 @@ export default function SettingsMenu({ settings, setSettings, onClose }: Setting
   };
 
   return (
-    <div id="settings-overlay" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs">
+    <div
+      id="settings-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+    >
       <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 15 }}
+        initial={{ opacity: 0, scale: 0.96, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 15 }}
-        transition={{ duration: 0.2, ease: "easeOut" }}
-        className="relative w-full max-w-md overflow-hidden rounded-2xl bg-white p-6 shadow-2xl transition-colors duration-200 dark:bg-slate-900 border border-slate-200 dark:border-slate-800"
+        exit={{ opacity: 0, scale: 0.96, y: 10 }}
+        transition={{ duration: 0.15, ease: "easeOut" }}
+        className="relative w-full max-w-md overflow-hidden rounded-2xl border border-border bg-surface-elevated p-6 text-foreground shadow-xl"
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
-          <div className="flex items-center gap-2">
-            <Sliders className="h-5 w-5 text-blue-500" />
-            <span className="text-lg font-semibold tracking-tight text-slate-900 dark:text-white">
-              Preferences & Design
-            </span>
+        <div className="flex items-center justify-between border-b border-border pb-4">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
+              <Sliders className="h-4 w-4" />
+            </div>
+            <h2 id="settings-title" className="text-base font-bold tracking-tight">
+              Preferences
+            </h2>
           </div>
-          <button
+          <Button
             id="close-settings-btn"
+            variant="ghost"
+            size="icon"
+            aria-label="Close preferences"
             onClick={() => {
               playSound("click", settings.soundVolume);
               onClose();
             }}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-300 transition-all hover:scale-110 duration-155 active:scale-95"
+            className="h-8 w-8"
           >
-            <X className="h-5 w-5" />
-          </button>
+            <X className="h-4 w-4" />
+          </Button>
         </div>
 
         {/* Settings Entries */}
-        <div className="mt-5 space-y-6">
+        <div className="mt-5 space-y-5">
           {/* Theme Row */}
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between rounded-xl border border-border bg-background p-3.5">
             <div className="flex flex-col">
-              <span className="text-sm font-medium text-slate-800 dark:text-slate-100">
-                Visual Contrast Mode
-              </span>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
-                Toggle dark background for visual comfort
+              <span className="text-sm font-semibold">Appearance</span>
+              <span className="text-xs text-muted-foreground">
+                {settings.darkMode ? "Dark theme active" : "Light theme active"}
               </span>
             </div>
-            <button
+            <Button
               id="theme-toggle"
+              variant="outline"
+              size="icon"
+              aria-label="Toggle color theme"
               onClick={toggleDarkMode}
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-350 transition-all hover:bg-slate-200 dark:hover:bg-slate-700 hover:scale-105 active:scale-95 duration-155"
             >
-              {settings.darkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-            </button>
+              {settings.darkMode ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
+            </Button>
           </div>
 
           {/* Sound FX Row */}
-          <div className="space-y-2">
+          <div className="space-y-3 rounded-xl border border-border bg-background p-3.5">
             <div className="flex items-center justify-between">
               <div className="flex flex-col">
-                <span className="text-sm font-medium text-slate-800 dark:text-slate-100">
-                  Game Sound Effects
-                </span>
-                <span className="text-xs text-slate-500 dark:text-slate-400">
-                  Adjust the Synthesizer sound level
+                <span className="text-sm font-semibold">Sound Effects</span>
+                <span className="text-xs text-muted-foreground">
+                  Adjust audio feedback volume
                 </span>
               </div>
-              <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
-                <Volume2 className="h-4 w-4" />
-                <span className="text-xs font-mono">
+              <div className="flex items-center gap-1.5 rounded-lg bg-muted px-2 py-1 text-muted-foreground">
+                <Volume2 className="h-3.5 w-3.5" />
+                <span className="text-xs font-mono font-semibold text-foreground">
                   {Math.round(settings.soundVolume * 100)}%
                 </span>
               </div>
@@ -110,25 +131,24 @@ export default function SettingsMenu({ settings, setSettings, onClose }: Setting
             <input
               id="volume-slider"
               type="range"
+              aria-label="Sound volume"
               min="0"
               max="1"
               step="0.05"
               value={settings.soundVolume}
               onChange={handleVolumeChange}
-              className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-slate-200 accent-blue-500 dark:bg-slate-800"
+              className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-muted accent-primary"
             />
           </div>
 
           {/* Accessibility Info Card */}
-          <div className="rounded-xl bg-slate-50 p-4 border border-slate-200/50 dark:bg-[#0B1120]/40 dark:border-slate-800/50">
+          <div className="rounded-xl border border-border bg-muted/50 p-3.5">
             <div className="flex gap-2.5">
-              <ShieldAlert className="h-4 w-4 shrink-0 text-amber-500 mt-0.5" />
-              <div className="space-y-1">
-                <h4 className="text-xs font-semibold text-slate-800 dark:text-slate-205">
-                  Responsive & Inclusive Controls
-                </h4>
-                <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                  Designed for both dynamic mouse layouts and standard finger touch targets. Target cells are sized to conform to 44px boundaries to boost overall responsiveness.
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+              <div className="space-y-0.5">
+                <h4 className="text-xs font-semibold">Touch & Keyboard Ready</h4>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Board cells meet 44px+ touch targets with keyboard focus support and zero-lag rendering.
                 </p>
               </div>
             </div>
@@ -136,24 +156,26 @@ export default function SettingsMenu({ settings, setSettings, onClose }: Setting
         </div>
 
         {/* Footer */}
-        <div className="mt-8 flex gap-3 border-t border-slate-105 pt-4 dark:border-slate-800">
-          <button
+        <div className="mt-6 flex gap-3 border-t border-border pt-4">
+          <Button
             id="reset-preferences-btn"
+            variant="secondary"
             onClick={handleReset}
-            className="flex-1 rounded-xl bg-slate-100 py-2.5 text-xs font-semibold text-slate-655 dark:bg-slate-800 dark:text-slate-350 transition-all hover:bg-slate-200 dark:hover:bg-slate-700 hover:scale-[1.02] active:scale-[0.98] duration-155"
+            className="flex-1"
           >
             Reset Defaults
-          </button>
-          <button
+          </Button>
+          <Button
             id="save-preferences-btn"
+            variant="primary"
             onClick={() => {
               playSound("click", settings.soundVolume);
               onClose();
             }}
-            className="flex-1 rounded-xl bg-blue-600 py-2.5 text-xs font-semibold text-white transition-all hover:bg-blue-500 hover:scale-[1.02] active:scale-[0.98] duration-155 shadow-md shadow-blue-500/10"
+            className="flex-1"
           >
             Done
-          </button>
+          </Button>
         </div>
       </motion.div>
     </div>

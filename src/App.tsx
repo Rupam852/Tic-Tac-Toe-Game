@@ -29,6 +29,10 @@ import { playSound } from "./utils/audio";
 import SettingsMenu from "./components/SettingsMenu";
 import GameArea from "./components/GameArea";
 import { safeLocalStorage, safeSessionStorage } from "./utils/storage";
+import { Button } from "./components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./components/ui/card";
+import { Badge } from "./components/ui/badge";
+import { Input } from "./components/ui/input";
 
 export default function App() {
   // Navigation & Mode States
@@ -693,91 +697,90 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased overflow-x-hidden selection:bg-blue-600/30 selection:text-blue-300 transition-colors duration-200">
-      
-      {/* Background soft glowing design elements */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-blue-500/5 dark:bg-blue-500/10 rounded-full blur-[120px] animate-pulse" style={{ animationDuration: "8s" }}></div>
-        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-purple-500/5 dark:bg-purple-500/10 rounded-full blur-[120px] animate-pulse" style={{ animationDuration: "12s" }}></div>
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#00000003_1px,transparent_1px),linear-gradient(to_bottom,#00000003_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#ffffff03_1px,transparent_1px),linear-gradient(to_bottom,#ffffff03_1px,transparent_1px)] bg-[size:40px_40px]"></div>
-      </div>
+    <div className="min-h-screen overflow-x-hidden bg-background font-sans text-foreground antialiased selection:bg-primary/20">
+      {/* Lightweight static radial background (zero GPU blur/animation lag) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_top,rgba(37,99,235,0.08),transparent_55%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.12),transparent_55%)]"
+      />
 
       {/* Floating toasts container */}
-      <div className="fixed top-4 right-4 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none">
+      <div
+        aria-live="polite"
+        className="pointer-events-none fixed top-4 right-4 z-50 flex w-full max-w-sm flex-col gap-2 px-4 sm:px-0"
+      >
         <AnimatePresence>
           {toasts.map((toast) => (
             <motion.div
               key={toast.id}
-              initial={{ opacity: 0, x: 50, y: -10 }}
-              animate={{ opacity: 1, x: 0, y: 0 }}
-              exit={{ opacity: 0, x: 50 }}
-              className="flex items-center gap-3 rounded-2xl bg-slate-900/90 border border-slate-800 p-4 shadow-2xl backdrop-blur-md pointer-events-auto"
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 24 }}
+              transition={{ duration: 0.15 }}
+              className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-border bg-surface-elevated p-3.5 text-foreground shadow-lg"
             >
-              {toast.type === "success" && <CheckCircle className="h-5 w-5 text-emerald-400 shrink-0" />}
-              {toast.type === "error" && <XCircle className="h-5 w-5 text-rose-400 shrink-0" />}
-              {toast.type === "info" && <BellRing className="h-5 w-5 text-blue-400 shrink-0" />}
-              <span className="text-xs font-semibold text-slate-200">
-                {toast.text}
-              </span>
+              {toast.type === "success" && <CheckCircle className="h-4 w-4 shrink-0 text-emerald-500" />}
+              {toast.type === "error" && <XCircle className="h-4 w-4 shrink-0 text-rose-500" />}
+              {toast.type === "info" && <BellRing className="h-4 w-4 shrink-0 text-primary" />}
+              <span className="text-xs font-semibold leading-snug">{toast.text}</span>
             </motion.div>
           ))}
         </AnimatePresence>
       </div>
 
-      {/* Sticky Premium Header navigation */}
-      <header className="sticky top-0 z-40 bg-white/80 dark:bg-slate-950/85 border-b border-slate-200 dark:border-slate-900 backdrop-blur-md transition-colors duration-200">
-        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
-          <div
+      {/* Sticky Header Navigation */}
+      <header className="sticky top-0 z-40 border-b border-border bg-surface/95">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5">
+          <button
+            type="button"
             onClick={() => {
               playSound("click", settings.soundVolume);
               setActiveGameMode(null);
               setActiveView("landing");
             }}
-            className="flex items-center gap-3 cursor-pointer group"
+            className="group flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <img
               src="/logo.png"
-              alt="Logo"
-              className="h-9 w-9 rounded-xl object-cover shadow-lg shadow-blue-500/10 group-hover:scale-105 active:scale-95 transition-transform duration-150 border border-slate-200 dark:border-slate-800"
+              alt="Tic-Tac-Toe Live Logo"
+              className="h-9 w-9 rounded-xl border border-border object-cover shadow-xs transition-transform duration-150 group-hover:scale-105 group-active:scale-95"
             />
-            <div>
-              <h1 className="text-base font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-1.5 leading-none italic select-none">
+            <div className="flex items-center gap-2">
+              <span className="text-base font-extrabold tracking-tight text-foreground">
                 Tic-Tac-Toe
-                <span className="text-transparent bg-clip-text bg-linear-to-r from-blue-400 to-indigo-400 not-italic font-extrabold text-[10px] tracking-wide uppercase bg-slate-100 dark:bg-slate-900 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-800">
-                  Live
-                </span>
-              </h1>
+              </span>
+              <Badge variant="primary" className="rounded-md px-1.5 py-0.5 text-[10px] uppercase">
+                Live
+              </Badge>
             </div>
-          </div>
+          </button>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            <Button
+              id="open-settings-overlay"
+              variant="outline"
+              size="icon"
+              aria-label="Open preferences"
+              onClick={() => {
+                playSound("click", settings.soundVolume);
+                setShowSettings(true);
+              }}
+              title="Preferences"
+            >
+              <Sliders className="h-4 w-4" />
+            </Button>
 
-
-            {activeView !== "landing" && (
-              <button
-                id="open-settings-overlay"
-                onClick={() => {
-                  playSound("click", settings.soundVolume);
-                  setShowSettings(true);
-                }}
-                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-2.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-all hover:scale-[1.05] active:scale-[0.95] shadow-xs"
-                title="Preferences"
-              >
-                <Sliders className="h-4.5 w-4.5" />
-              </button>
-            )}
-
-            {/* Guest Badge */}
+            {/* User Rating Pill */}
             {user && (
-              <div className="flex items-center gap-1.5 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-1 rounded-xl shadow-xs shrink-0 max-w-[130px] sm:max-w-none">
-                <div className="flex items-center gap-1 sm:gap-2 px-1.5 sm:px-2.5 py-1 text-xs font-semibold text-slate-600 dark:text-slate-350 min-w-0">
-                  <span className="h-1.5 sm:h-2 w-1.5 sm:w-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
-                  <span className="hidden sm:inline truncate max-w-[80px]">{user.username}</span>
-                  <span className="inline sm:hidden font-bold">You</span>
-                  <span className="text-[10px] text-blue-500 dark:text-blue-400 border border-blue-200 dark:border-blue-500/20 px-1 sm:px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-500/5 whitespace-nowrap shrink-0">
-                    {user.rating}
-                  </span>
-                </div>
+              <div className="flex items-center gap-2 rounded-xl border border-border bg-background px-2.5 py-1.5 text-xs font-semibold shadow-xs">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500"></span>
+                <span className="hidden max-w-[90px] truncate text-foreground sm:inline">
+                  {user.username}
+                </span>
+                <span className="inline font-bold text-foreground sm:hidden">You</span>
+                <span className="rounded-md bg-blue-500/10 px-1.5 py-0.5 font-mono text-[11px] font-bold text-accent-x">
+                  {user.rating}
+                </span>
               </div>
             )}
           </div>
@@ -785,8 +788,7 @@ export default function App() {
       </header>
 
       {/* Main Container Views */}
-      <main className="max-w-6xl mx-auto px-4 py-8 relative z-10 min-h-[calc(100vh-140px)] flex flex-col justify-center">
-        
+      <main className="relative z-10 mx-auto flex min-h-[calc(100vh-72px)] max-w-5xl flex-col justify-center px-4 py-8">
         {/* Private Room Waiting Code Modal */}
         <AnimatePresence>
           {showPrivateRoomModal && onlineRoom && (
@@ -794,89 +796,101 @@ export default function App() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-xs p-4"
+              transition={{ duration: 0.15 }}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="private-room-title"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4"
             >
               <motion.div
-                initial={{ scale: 0.9, y: 20 }}
-                animate={{ scale: 1, y: 0 }}
-                exit={{ scale: 0.9, y: 20 }}
-                className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl relative space-y-6"
+                initial={{ opacity: 0, scale: 0.96, y: 12 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96, y: 12 }}
+                transition={{ duration: 0.15 }}
+                className="relative w-full max-w-md space-y-5 rounded-2xl border border-border bg-surface-elevated p-6 text-foreground shadow-xl"
               >
-                {/* Close Button */}
-                <button
+                <Button
                   id="close-private-room-modal"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Close room modal"
                   onClick={() => {
                     playSound("click", settings.soundVolume);
                     if (onlineRoom && socket && socket.readyState === WebSocket.OPEN) {
-                      socket.send(JSON.stringify({
-                        type: "leave_room",
-                        payload: { roomId: onlineRoom.roomId }
-                      }));
+                      socket.send(
+                        JSON.stringify({
+                          type: "leave_room",
+                          payload: { roomId: onlineRoom.roomId },
+                        })
+                      );
                     }
                     setShowPrivateRoomModal(false);
                     setOnlineRoom(null);
                   }}
-                  className="absolute top-4 right-4 rounded-xl p-1.5 text-slate-400 hover:text-white transition-colors"
+                  className="absolute top-4 right-4 h-8 w-8"
                 >
-                  <X className="h-5 w-5" />
-                </button>
+                  <X className="h-4 w-4" />
+                </Button>
 
-                {/* Header */}
-                <div className="text-center space-y-2">
-                  <div className="mx-auto h-12 w-12 bg-blue-500/10 rounded-full flex items-center justify-center text-blue-400 shadow-md border border-blue-500/20">
-                    <Users className="h-6 w-6 animate-pulse" />
+                <div className="space-y-2 text-center">
+                  <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-blue-500/20 bg-blue-500/10 text-accent-x">
+                    <Users className="h-5 w-5" />
                   </div>
-                  <h3 className="text-base font-extrabold text-white">
-                    Invite Your Friend!
+                  <h3 id="private-room-title" className="text-base font-bold">
+                    Invite Your Friend
                   </h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    Share this unique 6-digit room code. The room has a strict 10-minute lifetime once matchmaking begins!
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    Share this 6-digit room code. Rooms remain active for 10 minutes.
                   </p>
                 </div>
 
                 {/* Room Code Display */}
-                <div className="flex flex-col items-center justify-center bg-slate-950 border border-slate-800/80 p-5 rounded-2xl space-y-3 shadow-inner">
-                  <span className="text-[10px] font-bold text-slate-500 tracking-widest uppercase">
-                    ROOM JOIN CODE
+                <div className="flex flex-col items-center justify-center space-y-2.5 rounded-2xl border border-border bg-background p-5">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                    Room Join Code
                   </span>
                   <div className="flex items-center gap-3">
-                    <span className="text-3xl font-black font-mono tracking-wider text-blue-400">
+                    <span className="font-mono text-3xl font-black tracking-wider text-accent-x">
                       {onlineRoom.code}
                     </span>
-                    <button
+                    <Button
                       id="copy-room-code-btn"
+                      variant="secondary"
+                      size="icon"
+                      aria-label="Copy room code"
                       onClick={handleCopyCode}
-                      className="rounded-lg p-2 bg-slate-800 border border-slate-700 text-slate-300 hover:text-white transition-all duration-150"
                       title="Copy Code"
                     >
                       <Copy className="h-4 w-4" />
-                    </button>
+                    </Button>
                   </div>
                 </div>
 
-                {/* Sharing and Action Buttons */}
-                <div className="space-y-2.5">
-                  <button
+                {/* Sharing and Status */}
+                <div className="space-y-3">
+                  <Button
                     id="share-invite-btn"
+                    variant="primary"
+                    size="lg"
                     onClick={handleShareInvite}
-                    className="w-full flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-500 py-3 text-xs font-bold text-white transition-all hover:scale-[1.02] active:scale-[0.98] duration-150 shadow-lg shadow-blue-500/15"
+                    className="w-full"
                   >
                     <Share2 className="h-4 w-4" />
                     Share Invitation Link
-                  </button>
+                  </Button>
 
-                  <div className="flex flex-col gap-2 p-3 bg-slate-950/60 border border-slate-850 rounded-xl mt-2 text-left">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-400 font-medium">Player 1 (Host - You)</span>
-                      <span className="font-bold text-blue-400">{user?.username}</span>
+                  <div className="space-y-2 rounded-xl border border-border bg-background p-3.5 text-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-muted-foreground">Player 1 (Host)</span>
+                      <span className="font-bold text-accent-x">{user?.username}</span>
                     </div>
-                    <div className="border-t border-slate-900 my-1"></div>
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-400 font-medium flex items-center gap-1.5">
-                        <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-ping"></span>
+                    <div className="border-t border-border"></div>
+                    <div className="flex items-center justify-between">
+                      <span className="flex items-center gap-2 font-medium text-muted-foreground">
+                        <span className="h-2 w-2 rounded-full bg-amber-500"></span>
                         Player 2 (Guest)
                       </span>
-                      <span className="font-semibold text-slate-500 italic">Waiting for connection...</span>
+                      <span className="italic text-muted-foreground">Waiting to join...</span>
                     </div>
                   </div>
                 </div>
@@ -884,8 +898,6 @@ export default function App() {
             </motion.div>
           )}
         </AnimatePresence>
-
-
 
         {activeGameMode ? (
           /* Active Gameplay Area Screen */
@@ -902,10 +914,12 @@ export default function App() {
               playSound("click", settings.soundVolume);
               if (activeGameMode === "online" && onlineRoom) {
                 if (socket && socket.readyState === WebSocket.OPEN) {
-                  socket.send(JSON.stringify({
-                    type: "leave_room",
-                    payload: { roomId: onlineRoom.roomId }
-                  }));
+                  socket.send(
+                    JSON.stringify({
+                      type: "leave_room",
+                      payload: { roomId: onlineRoom.roomId },
+                    })
+                  );
                 }
               }
               setOnlineRoom(null);
@@ -918,214 +932,203 @@ export default function App() {
           /* Main Views */
           <div>
             {activeView === "landing" && (
-              <div className="flex flex-col items-center justify-center text-center space-y-12 max-w-xl mx-auto py-8">
-                
-                {/* Hero Headers */}
-                <div className="space-y-6">
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.5 }}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-blue-500/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-blue-400 border border-blue-500/20 mb-3"
-                  >
-                    <Sparkles className="h-3.5 w-3.5 text-amber-500 fill-amber-500" />
-                    State of the Art Gaming Portal
-                  </motion.div>
+              <div className="mx-auto flex max-w-xl flex-col items-center justify-center space-y-8 py-8 text-center">
+                <div className="space-y-4">
+                  <Badge variant="primary" className="px-3 py-1 text-xs">
+                    <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+                    Fast, Clean & Real-Time
+                  </Badge>
 
-                  <motion.h2
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1, duration: 0.5 }}
-                    className="text-4xl sm:text-6xl font-black tracking-tight leading-none text-slate-900 dark:text-white font-sans uppercase italic"
-                  >
-                    Tic-Tac-Toe <br />
-                    <span className="text-transparent bg-clip-text bg-linear-to-r from-blue-400 via-indigo-400 to-purple-400 not-italic font-black">
-                      Arena
-                    </span>
-                  </motion.h2>
+                  <h1 className="text-4xl font-black tracking-tight text-foreground sm:text-6xl">
+                    Tic-Tac-Toe{" "}
+                    <span className="text-accent-x">Arena</span>
+                  </h1>
 
-                  <motion.p
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2, duration: 0.5 }}
-                    className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm leading-relaxed max-w-md mx-auto"
-                  >
-                    Experience real-time offline training against our recursive Minimax bot, pass-and-play matches, and dynamic 10-minute self-deleting WebSocket rooms.
-                  </motion.p>
+                  <p className="mx-auto max-w-md text-sm leading-relaxed text-muted-foreground">
+                    Play offline against our smart AI bot, challenge a friend locally, or host instant 10-minute WebSocket rooms.
+                  </p>
                 </div>
-                {/* Play Arena and Download APK Buttons */}
-                <motion.div
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3, duration: 0.5 }}
-                  className="w-full flex flex-col sm:flex-row items-center justify-center gap-4"
-                >
-                  <button
+
+                <div className="flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
+                  <Button
+                    size="lg"
+                    variant="primary"
                     onClick={() => {
                       playSound("click", settings.soundVolume);
                       setActiveView("menu");
                     }}
-                    className="group relative rounded-2xl bg-blue-600 px-10 py-5 text-sm font-black uppercase tracking-widest text-white shadow-[0_0_30px_rgba(59,130,246,0.3)] hover:shadow-[0_0_40px_rgba(59,130,246,0.55)] transition-all hover:scale-[1.05] active:scale-[0.95] duration-200 w-full sm:w-auto"
+                    className="w-full px-8 sm:w-auto"
                   >
-                    <div className="absolute inset-0 bg-linear-to-r from-blue-500 to-indigo-500 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-0"></div>
-                    <span className="relative z-10 flex items-center justify-center gap-3">
-                      <Play className="h-5 w-5 fill-white text-white" />
-                      PLAY ARENA
-                    </span>
-                  </button>
+                    <Play className="h-4 w-4 fill-current" />
+                    Play Arena
+                  </Button>
 
                   {!isNative && (
                     <a
                       href="https://neo-files-transfer.pages.dev/download/3e6e69a635ae"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group flex items-center justify-center gap-3 px-10 py-5 rounded-2xl text-sm font-black uppercase tracking-widest text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-900/60 dark:hover:bg-slate-900 dark:border dark:border-slate-800 hover:scale-[1.05] active:scale-[0.95] transition-all duration-200 shadow-md cursor-pointer w-full sm:w-auto"
+                      className="inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-2xl border border-border bg-surface px-7 text-sm font-semibold text-foreground shadow-xs transition-all duration-150 hover:bg-muted active:scale-[0.98] sm:w-auto"
                     >
-                      <Download className="h-5 w-5 text-blue-550 dark:text-blue-400 group-hover:translate-y-0.5 transition-transform" />
+                      <Download className="h-4 w-4 text-accent-x" />
                       Download APK
                     </a>
                   )}
-                </motion.div>
+                </div>
               </div>
             )}
 
             {activeView === "menu" && (
-              <div className="space-y-8 max-w-4xl mx-auto">
-                <div className="pb-3 border-b border-slate-200 dark:border-slate-900">
-                  <h2 className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-                    Lobby Menu
+              <div className="mx-auto max-w-4xl space-y-6">
+                <div className="border-b border-border pb-4">
+                  <h2 className="text-xl font-extrabold tracking-tight text-foreground">
+                    Game Modes
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-450 mt-1">Select a game mode to start playing immediately. Zero auth required.</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Choose a mode to start playing immediately. No sign-up required.
+                  </p>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                  
+                <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
                   {/* Local / Bot Options Cards */}
-                  <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:col-span-7">
                     {/* Bot Mode Card */}
-                    <div className="group rounded-2xl bg-white dark:bg-slate-900/60 p-4.5 sm:p-6 border border-slate-200 dark:border-slate-850 hover:border-blue-500/60 hover:shadow-lg hover:shadow-blue-500/5 hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between shadow-xs">
-                      <div>
-                        <div className="bg-blue-500/10 h-11 w-11 rounded-xl flex items-center justify-center text-blue-400 mb-4 border border-blue-500/20">
+                    <Card className="group flex flex-col justify-between transition-colors hover:border-blue-500/50">
+                      <CardHeader>
+                        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10 text-accent-x">
                           <Monitor className="h-5 w-5" />
                         </div>
                         <div className="flex items-center gap-2">
-                          <h3 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-blue-400 transition-colors">Practice VS Bot</h3>
-                          <span className="text-[10px] bg-blue-500/10 text-blue-400 font-bold px-2 py-0.5 rounded-full">AI</span>
+                          <CardTitle>Practice vs Bot</CardTitle>
+                          <Badge variant="primary">AI</Badge>
                         </div>
-                        <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400 mt-2">
-                           Train offline against Easy, Medium heuristics, or an unbeatable recursive Minimax Hard bot.
-                        </p>
-                      </div>
-                       <button
-                        onClick={() => {
-                          playSound("click", settings.soundVolume);
-                          // Set difficulty strictly to medium
-                          setDifficulty("medium");
-                          setActiveGameMode("single");
-                        }}
-                        className="mt-6 w-full rounded-xl bg-slate-100 dark:bg-slate-950 py-3 text-xs font-bold text-blue-500 dark:text-blue-400 border border-slate-200 dark:border-slate-850 hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 dark:hover:text-white transition-all hover:scale-[1.02] active:scale-[0.98] duration-150 flex items-center justify-center gap-1.5 shadow-sm"
-                      >
-                        Start Practicing
-                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                      </button>
-                    </div>
+                        <CardDescription>
+                          Train offline against our adaptive Minimax AI opponent.
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <Button
+                          variant="secondary"
+                          onClick={() => {
+                            playSound("click", settings.soundVolume);
+                            setDifficulty("medium");
+                            setActiveGameMode("single");
+                          }}
+                          className="w-full"
+                        >
+                          Start Match
+                          <ArrowRight className="h-4 w-4" />
+                        </Button>
+                      </CardContent>
+                    </Card>
 
                     {/* Local Mode Card */}
-                    <div className="group rounded-2xl bg-white dark:bg-slate-900/60 p-4.5 sm:p-6 border border-slate-200 dark:border-slate-850 hover:border-rose-500/60 hover:shadow-lg hover:shadow-rose-500/5 hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between shadow-xs">
-                      <div>
-                        <div className="bg-rose-500/10 h-11 w-11 rounded-xl flex items-center justify-center text-rose-400 mb-4 border border-rose-500/20">
+                    <Card className="group flex flex-col justify-between transition-colors hover:border-rose-500/50">
+                      <CardHeader>
+                        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-rose-500/20 bg-rose-500/10 text-accent-o">
                           <Users className="h-5 w-5" />
                         </div>
                         <div className="flex items-center gap-2">
-                          <h3 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-rose-400 transition-colors">Play Local</h3>
-                          <span className="text-[10px] bg-rose-500/10 text-rose-400 font-bold px-2 py-0.5 rounded-full">Pass & Play</span>
+                          <CardTitle>Play Local</CardTitle>
+                          <Badge variant="rose">Pass & Play</Badge>
                         </div>
-                        <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400 mt-2">
-                          Pass and play with a friend on the same screen. Full score history keeps tabs on winner ratios.
-                        </p>
-                      </div>
-                      <button
-                        onClick={() => {
-                          playSound("click", settings.soundVolume);
-                          setActiveGameMode("local");
-                        }}
-                        className="mt-6 w-full rounded-xl bg-slate-100 dark:bg-slate-950 py-3 text-xs font-bold text-rose-500 dark:text-rose-400 border border-slate-200 dark:border-slate-850 hover:bg-rose-500 hover:text-white dark:hover:bg-rose-500 dark:hover:text-white transition-all hover:scale-[1.02] active:scale-[0.98] duration-155 flex items-center justify-center gap-1.5 shadow-sm"
-                      >
-                        Launch Match
-                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                      </button>
-                    </div>
+                        <CardDescription>
+                          Play with a friend on the same device with live session score tracking.
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <Button
+                          variant="secondary"
+                          onClick={() => {
+                            playSound("click", settings.soundVolume);
+                            setActiveGameMode("local");
+                          }}
+                          className="w-full"
+                        >
+                          Launch Match
+                          <ArrowRight className="h-4 w-4" />
+                        </Button>
+                      </CardContent>
+                    </Card>
                   </div>
 
-                  {/* Private Rooms hosting card */}
-                  <div className="lg:col-span-5 space-y-6">
-                    <div className="rounded-2xl bg-white dark:bg-slate-900/60 p-4.5 sm:p-6 border border-slate-200 dark:border-slate-850 shadow-sm">
-                      <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-1.5">
-                        <span className="h-1.5 w-1.5 rounded-full bg-blue-500"></span>
-                        10-Min Online Room
-                      </h4>
-                      
-                      <div className="space-y-4">
-                        <button
+                  {/* Online Rooms & Lobby Info */}
+                  <div className="space-y-5 lg:col-span-5">
+                    <Card>
+                      <CardHeader className="pb-4">
+                        <div className="flex items-center gap-2">
+                          <span className="h-2 w-2 rounded-full bg-emerald-500"></span>
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                            10-Min Online Room
+                          </span>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <Button
+                          variant="primary"
                           onClick={createPrivateRoom}
-                          className="w-full text-center rounded-xl bg-slate-100 dark:bg-slate-950 py-3 text-xs font-bold text-slate-700 dark:text-white border border-slate-200 dark:border-slate-850 hover:bg-slate-200 dark:hover:bg-slate-900 hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 flex items-center justify-center gap-1.5"
+                          className="w-full"
                         >
-                          <Plus className="h-4 w-4 text-blue-500 dark:text-blue-400" />
+                          <Plus className="h-4 w-4" />
                           Host New Room
-                        </button>
+                        </Button>
 
-                        <div className="relative flex items-center my-3">
-                          <div className="flex-grow border-t border-slate-200 dark:border-slate-850"></div>
-                          <span className="flex-shrink mx-3 text-[9px] uppercase font-black text-slate-500 tracking-wider">Or Enter Code</span>
-                          <div className="flex-grow border-t border-slate-200 dark:border-slate-850"></div>
+                        <div className="relative flex items-center">
+                          <div className="flex-grow border-t border-border"></div>
+                          <span className="mx-3 shrink text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                            Or Enter Code
+                          </span>
+                          <div className="flex-grow border-t border-border"></div>
                         </div>
 
                         <div className="flex gap-2">
-                          <input
+                          <Input
                             type="text"
                             maxLength={6}
-                            placeholder="6-letter code"
+                            aria-label="6-letter room code"
+                            placeholder="6-LETTER CODE"
                             value={joiningCode}
                             onChange={(e) => setJoiningCode(e.target.value.toUpperCase())}
-                            className="flex-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2.5 text-xs text-center font-mono tracking-wider font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            className="flex-1 text-center font-mono font-bold tracking-wider"
                           />
-                          <button
+                          <Button
+                            variant="primary"
                             onClick={joinPrivateRoomWithEnteredCode}
-                            className="rounded-xl bg-blue-600 hover:bg-blue-500 px-5 py-2.5 text-xs font-bold text-white transition-all hover:scale-[1.03] active:scale-[0.97] duration-150 shadow-md shadow-blue-500/10"
+                            className="px-5"
                           >
                             Join
-                          </button>
+                          </Button>
                         </div>
-                      </div>
-                    </div>
+                      </CardContent>
+                    </Card>
 
-                    <div className="rounded-2xl bg-slate-900/40 p-5 border border-slate-900 text-center">
-                      <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">
-                        Online Lobby Activity
+                    <Card className="p-5 text-center">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                        Online Lobby
                       </p>
-                      <p className="text-2xl font-black text-blue-400 mt-1 font-mono">
+                      <p className="mt-1 font-mono text-2xl font-black text-accent-x">
                         {lobbyOnlineCount} Connected
                       </p>
-                      <p className="text-[9px] text-slate-500 mt-1">Players online right now globally</p>
-                    </div>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Players active right now
+                      </p>
+                    </Card>
 
-                    {/* Android App Sideload Sourced Download Banner inside menu (Website Only) */}
                     {!isNative && (
-                      <div className="rounded-2xl bg-blue-500/5 border border-blue-900/30 p-5 text-center flex flex-col items-center justify-center space-y-3">
-                        <span className="text-[10px] font-bold tracking-wider text-slate-550 dark:text-slate-400 uppercase">
+                      <Card className="flex flex-col items-center justify-center space-y-3 p-5 text-center">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                           Play on Android Mobile
                         </span>
                         <a
                           href="https://neo-files-transfer.pages.dev/download/3e6e69a635ae"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="group flex items-center justify-center gap-2 px-5 py-2.5 w-full rounded-xl text-[11px] font-black uppercase tracking-widest text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-950 dark:border dark:border-slate-850 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 shadow-xs cursor-pointer"
+                          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
                         >
-                          <Download className="h-3.5 w-3.5 text-blue-500 dark:text-blue-400 group-hover:translate-y-0.5 transition-transform" />
+                          <Download className="h-4 w-4 text-accent-x" />
                           Download APK
                         </a>
-                      </div>
+                      </Card>
                     )}
                   </div>
                 </div>
